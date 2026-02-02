@@ -1,0 +1,199 @@
+.settings-button {
+  z-index: 1;
+  font-family: Arial;
+  font-weight: 500;
+  padding: 0.5rem 0.5rem;
+  cursor: pointer;
+  overflow: hidden;
+  border-left: 1px #fff solid;
+  border-right: 1px #fff solid;
+  margin-right: 1rem;
+}
+
+.lang-popup-menu-header {
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000;
+  color: #fff;
+}
+
+/* The actual popup */
+.lang-popup-menu {
+  display: none;
+  overflow-y: auto;
+  max-height: 200px;
+  width: 160px;
+  background-color: #000000;
+  color: #000;
+  text-align: center;
+  border-radius: 8px;
+  z-index: 1000;
+  position: absolute;
+  bottom: 56px;
+  right: 5%;
+}
+
+.lang-popup-menu-item {
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid #000;
+  background-color: #3a3a3a;
+  color: white;
+  cursor: pointer;
+}
+
+.lang-popup-menu-item:hover {
+  background-color: #561ee3;
+  color: #fff;
+}
+
+.speed-menu-popup {
+  display: none;
+  overflow-y: auto;
+  max-height: 200px;
+  width: 160px;
+  background-color: #000000;
+  color: #000;
+  text-align: center;
+  border-radius: 8px;
+  z-index: 1000;
+  position: absolute;
+  bottom: 56px;
+  right: 15%;
+}
+
+.speed-popup-menu-item {
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid #000;
+  background-color: #3a3a3a;
+  color: white;
+  cursor: pointer;
+}
+
+.speed-popup-menu-item:hover {
+  background-color: #561ee3;
+  color: #fff;
+}
+
+/* Toggle this class - hide and show the popup */
+.show {
+  display: block;
+}
+
+/* The snackbar - position it at the bottom and in the middle of the screen */
+#snackbar {
+  visibility: hidden; /* Hidden by default. Visible on click */
+  min-width: 250px; /* Set a default minimum width */
+  margin-left: -125px; /* Divide value of min-width by 2 */
+  background-color: #333; /* Black background color */
+  color: #fff; /* White text color */
+  text-align: center; /* Centered text */
+  border-radius: 2px; /* Rounded borders */
+  padding: 16px; /* Padding */
+  position: fixed; /* Sit on top of the screen */
+  z-index: 1; /* Add a z-index if needed */
+  left: 50%; /* Center the snackbar */
+  bottom: 90px;
+}
+
+/* Show the snackbar when clicking on a button (class added with JavaScript) */
+#snackbar.show {
+  visibility: visible; /* Show the snackbar */
+  /* Add animation: Take 0.5 seconds to fade in and out the snackbar.
+  However, delay the fade out process for 2.5 seconds */
+  -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+  animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+/* Animations to fade the snackbar in and out */
+@-webkit-keyframes fadein {
+  from {
+    bottom: 0;
+    opacity: 0;
+  }
+  to {
+    bottom: 90px;
+    opacity: 1;
+  }
+}
+
+@keyframes fadein {
+  from {
+    bottom: 0;
+    opacity: 0;
+  }
+  to {
+    bottom: 90px;
+    opacity: 1;
+  }
+}
+
+@-webkit-keyframes fadeout {
+  from {
+    bottom: 90px;
+    opacity: 1;
+  }
+  to {
+    bottom: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes fadeout {
+  from {
+    bottom: 90px;
+    opacity: 1;
+  }
+  to {
+    bottom: 0;
+    opacity: 0;
+  }
+}
+
+.video-thumbnail {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  background-color: #000;
+}
+
+.captions-button {
+  padding: 3px 2px 0 2px;
+  margin: auto 0.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.captions-button img {
+  width: 24px;
+  height: 24px;
+}
+
+.playback-button {
+  padding: 3px 2px 0 2px;
+  margin: auto 0.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.playback-button img {
+  width: 24px;
+  height: 24px;
+}
+
+@media screen and (max-width: 600px) {
+  .language-label {
+    display: none;
+  }
+  .lingopal-ref {
+    display: none;
+  }
+}
