@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../static/css/videoPlayer.css" />
+    <link rel="stylesheet" href="../static/css/shared.css" />
+    <script src="/static/scripts/shared.js" defer></script>
+    <script src="/static/scripts/videoPlayer.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="video-container paused" data-volume-level="low">
+      <span class="lang-popup-menu" id="lingopal-lang-menu">
+        <div class="lang-popup-menu-item">
+          <img
+            style="padding: 10px 0"
+            src="/static/assets/img/180-ring-with-bg.svg"
+            alt="loading-icon"
+          />
+        </div>
+      </span>
+      <span class="speed-menu-popup" id="lingopal-speed-menu">
+        <div class="lang-popup-menu-header">Playback Speed</div>
+        <div
+          class="speed-popup-menu-item"
+          id="lingopal-playback-2"
+          onclick="changePlaybackSpeed(2)"
+        >
+          2x
+        </div>
+        <div
+          class="speed-popup-menu-item"
+          id="lingopal-playback-1.5"
+          onclick="changePlaybackSpeed(1.5)"
+        >
+          1.5x
+        </div>
+        <div
+          class="speed-popup-menu-item"
+          id="lingopal-playback-1"
+          onclick="changePlaybackSpeed(1)"
+        >
+          Normal
+        </div>
+      </span>
+      <div class="video-controls">
+        <div class="time-controls">
+          <div class="duration-container">
+            <div class="current-time">0:00</div>
+            /
+            <div class="total-time">0:00</div>
+          </div>
+          <div class="timeline-container">
+            <div class="timeline">
+              <div class="thumb-indicator"></div>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <div style="display: flex">
+            <button class="play-pause-button">
+              <img
+                class="play-icon"
+                src="/static/assets/img/play-fill.svg"
+                alt="play-button"
+              />
+              <img
+                class="pause-icon"
+                src="/static/assets/img/pause-fill.svg"
+                alt="pause-button"
+              />
+            </button>
+            <div class="volume-container">
+              <button class="volume-button">
+                <img
+                  src="/static/assets/img/volume-2.svg"
+                  alt="volume-high"
+                  class="volume-high"
+                />
+                <img
+                  src="/static/assets/img/volume-1.svg"
+                  alt="volume-low"
+                  class="volume-low"
+                />
+                <img
+                  src="/static/assets/img/volume-x.svg"
+                  alt="volume-mute"
+                  class="volume-mute"
+                />
+              </button>
+              <input
+                id="lingopal-volume-slider"
+                class="volume-slider"
+                type="range"
+                min="0"
+                max="1"
+                step="any"
+                value="0.5"
+              />
+            </div>
+          </div>
+          <div style="display: flex; align-items: center">
+            <div class="playback-button" onclick="togglePlaybackMenu()">
+              <img
+                src="/static/assets/img/playback.svg"
+                alt="playback-speed-icon"
+              />
+            </div>
+            <div
+              id="captions-button"
+              class="captions-button"
+              onclick="toggleCaptions()"
+            >
+              <img
+                src="/static/assets/img/captions.svg"
+                alt="Captions Button"
+              />
+            </div>
+            <div class="settings-button" onclick="toggleLangPopupMenu()">
+              <div style="display: flex">
+                <img src="/static/assets/img/spoken-language.svg" alt="" />
+                <p class="language-label" style="margin: 0 4px">Languages</p>
+              </div>
+            </div>
+            <a
+              href="https://lingopal.ai/"
+              class="lingopal-ref"
+              target="_parent"
+            >
+              <img class="logo" src="{{platform_logo}}" alt="logo" />
+            </a>
+            <button class="fullscreen-button">
+              <img
+                class="fullscreen-enter"
+                src="/static/assets/img/fullscreen-fill.svg"
+                alt="fullscreen-icon"
+              />
+              <img
+                class="fullscreen-exit"
+                src="/static/assets/img/fullscreen-exit-fill.svg"
+                alt="fullscreen-exit-icon"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+      {% if video_thumbnail != "" %}
+      <img
+        id="lingopal-video-thumbnail"
+        class="video-thumbnail"
+        src="{{video_thumbnail}}"
+        alt="Video Thumbnail"
+      />
+      {% endif %}
+      <div class="cool_loading" id="cool_loading_spinner">
+        <img src="../static/assets/img/bars-scale.svg" alt="loading-icon" />
+      </div>
+      <div id="snackbar">Language is Processing...</div>
+      <video
+        class="lingopal-player"
+        src="{{video}}"
+        id="{{session}}"
+        data-video-id="{{video_id}}"
+        data-endpoint="{{endpoint}}"
+        data-asset="{{asset}}"
+        type="video/mp4"
+        playsinline
+        {% if autoplay == "true" %} autoplay {% endif %}
+        {% if autoplay == "true" %} muted {% endif %}
+        {% if loop == "true" %} loop {% endif %}
+      >
+        {{captions_html | safe }}
+      </video>
+    </div>
+  </body>
+</html>
