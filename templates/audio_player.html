@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lingopal Audio Player</title>
+    <style>
+      body {
+        margin: 0;
+        width: 100%;
+        display: flex;
+      }
+
+      #lingopal-audio-player {
+        width: 100%;
+        padding-top: 0.8rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        border-radius: 0.5rem;
+        border: #55555586 solid 1px;
+        text-align: center;
+        background-color: black;
+        color: white;
+        margin-top: 1rem;
+      }
+
+      audio {
+        width: 100%;
+      }
+
+      #playPauseBtn {
+        padding: 10px;
+        margin: 5px;
+        cursor: pointer;
+        background-color: #000;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+      }
+
+      input[type='range'] {
+        width: 90px;
+      }
+
+      #timeline {
+        width: 100%;
+        height: 5px;
+        background-color: #ddd;
+        margin-bottom: 0.5rem;
+        margin-top: 0.5rem;
+        position: relative;
+      }
+
+      #progress {
+        height: 100%;
+        width: 0;
+        background-color: #561ee3;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      #timeDisplay {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1rem;
+      }
+
+      .lingopal-audio-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .settings-button {
+        z-index: 1;
+        font-family: Arial;
+        font-weight: 500;
+        padding: 0.5rem 0.5rem;
+        cursor: pointer;
+        overflow: hidden;
+        border-left: 1px #fff solid;
+        border-right: 1px #fff solid;
+        margin-right: 1rem;
+      }
+
+      .lang-popup-menu-header {
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #000;
+        color: #fff;
+      }
+
+      /* The actual popup */
+      .lang-popup-menu {
+        overflow-y: auto;
+        visibility: hidden;
+        max-height: 130px;
+        width: 160px;
+        background-color: #ffffff;
+        border: #000 solid 1px;
+        color: #000;
+        text-align: center;
+        border-radius: 6px;
+        position: absolute;
+        z-index: 100;
+        top: 0%;
+        right: 5%;
+      }
+
+      .lang-popup-menu-item {
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-top: 1px solid #000;
+        background-color: #3a3a3a;
+        color: white;
+      }
+
+      .lang-popup-menu-item:hover {
+        background-color: #561ee3;
+        color: #fff;
+      }
+
+      /* Toggle this class - hide and show the popup */
+      .show {
+        visibility: visible;
+        -webkit-animation: fadeIn 1s;
+        animation: fadeIn 1s;
+      }
+
+      .logo {
+        height: 24px;
+      }
+
+      .audio-container.paused .pause-icon {
+        display: none;
+      }
+
+      .audio-container:not(.paused) .play-icon {
+        display: none;
+      }
+
+      @media screen and (max-width: 600px) {
+        .language-label {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="lingopal-audio-player" class="audio-container paused">
+      <audio
+        id="lingopal-audio"
+        data-audio-id="{{audio_id}}"
+        data-endpoint="{{endpoint}}"
+        data-asset="{{asset}}"
+        data-session="{{session}}"
+        src="{{audio}}"
+        type="audio/wav"
+      ></audio>
+      <div id="timeDisplay">
+        <span id="currentTime">0:00</span>
+        <span id="totalTime">0:00</span>
+      </div>
+      <div id="timeline">
+        <div id="progress"></div>
+      </div>
+      <div class="lingopal-audio-controls">
+        <div>
+          <button id="playPauseBtn">
+            <img
+              class="play-icon"
+              src="/static/assets/img/play-fill.svg"
+              alt="play-button"
+            />
+            <img
+              class="pause-icon"
+              src="/static/assets/img/pause-fill.svg"
+              alt="pause-button"
+            />
+          </button>
+          <input type="range" id="volumeRange" value="50" />
+        </div>
+        <div style="display: flex; align-items: center">
+          <div class="settings-button" onclick="toggleLangPopupMenu()">
+            <div style="display: flex">
+              <img src="/static/assets/img/spoken-language.svg" alt="" />
+              <p class="language-label" style="margin: 0 4px">Languages</p>
+            </div>
+            <span class="lang-popup-menu" id="lingopal-lang-menu">
+              <img
+                style="padding: 10px 0"
+                src="/static/assets/img/180-ring-with-bg.svg"
+                alt="loading-icon"
+              />
+            </span>
+          </div>
+          <a href="https://lingopal.ai/" class="lingopal-ref" target="_parent">
+            <img
+              class="logo"
+              src="/static/assets/img/lingopal-logo-white.png"
+              alt="logo"
+            />
+          </a>
+        </div>
+      </div>
+    </div>
+    <script>
+      let api_link = '';
+      let session = '';
+      window.addEventListener('load', function () {
+        api_link = document
+          .querySelector('#lingopal-audio')
+          .getAttribute('data-endpoint');
+        session = document
+          .querySelector('#lingopal-audio')
+          .getAttribute('data-session');
+        loadVideoLanguages();
+      });
+
+      let audio_id = '';
+      const audio = document.getElementById('lingopal-audio');
+
+      document.addEventListener('DOMContentLoaded', function () {
+        const audioContainer = document.getElementById('lingopal-audio-player');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const volumeRange = document.getElementById('volumeRange');
+        const timeline = document.getElementById('timeline');
+        const progress = document.getElementById('progress');
+        const currentTimeDisplay = document.getElementById('currentTime');
+        const totalTimeDisplay = document.getElementById('totalTime');
+
+        playPauseBtn.addEventListener('click', function () {
+          if (audio.paused) {
+            audio.play();
+          } else {
+            audio.pause();
+          }
+        });
+
+        window.addEventListener('message', (event) => {
+          if (event.data === 'pause') {
+            audio.pause();
+          }
+        });
+
+        audio.addEventListener('play', () => {
+          audioContainer.classList.remove('paused');
+        });
+
+        audio.addEventListener('pause', () => {
+          audioContainer.classList.add('paused');
+        });
+
+        volumeRange.addEventListener('input', function () {
+          audio.volume = volumeRange.value / 100;
+        });
+
+        audio.addEventListener('loadedmetadata', function () {
+          audio_id = document
+            .getElementById('lingopal-audio')
+            .getAttribute('data-audio-id');
+          const duration = audio.duration;
+          totalTimeDisplay.textContent = formatTime(duration);
+          loadVideoLanguages();
+        });
+
+        audio.addEventListener('timeupdate', function () {
+          const currentTime = audio.currentTime;
+          const duration = audio.duration;
+          const progressPercentage = (currentTime / duration) * 100;
+          progress.style.width = progressPercentage + '%';
+
+          currentTimeDisplay.textContent = formatTime(currentTime);
+        });
+
+        timeline.addEventListener('click', function (e) {
+          const timelineRect = timeline.getBoundingClientRect();
+          const clickPosition = e.clientX - timelineRect.left;
+          const timelineWidth = timelineRect.width;
+          const seekPercentage = clickPosition / timelineWidth;
+          const seekTime = seekPercentage * audio.duration;
+          audio.currentTime = seekTime;
+        });
+
+        const formatTime = (time) => {
+          const minutes = Math.floor(time / 60);
+          const seconds = Math.floor(time % 60);
+          return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        };
+      });
+
+      document.addEventListener('click', function (event) {
+        const popup = document.getElementById('lingopal-lang-menu');
+        const settingsButton = document.querySelector('.settings-button');
+        if (
+          !popup.contains(event.target) &&
+          !settingsButton.contains(event.target)
+        ) {
+          popup.classList.remove('show');
+        }
+      });
+
+      // Language Changer Popup Menu
+      function toggleLangPopupMenu() {
+        let popup = document.getElementById('lingopal-lang-menu');
+        popup.classList.toggle('show');
+      }
+
+      const addLanguageSelection = (language) => `
+        <div class="lang-popup-menu-item" onclick="changeVideoLanguage('${language['locale']}',${language['status']})">
+          ${language['language']}
+        </div>
+      `;
+
+      async function loadVideoLanguages() {
+        api_link = document
+          .querySelector('#lingopal-audio')
+          .getAttribute('data-endpoint');
+        let languageSelectionMarkup = `
+          <div class="lang-popup-menu-header">
+            Select Language
+          </div>
+          <div class="lang-popup-menu-item" onclick="changeVideoLanguage('source',1)">
+            Original
+          </div>
+        `;
+
+        response = await fetch(`${api_link}/v1/videos/${audio_id}/languages`, {
+          method: 'get',
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+          },
+        });
+        languages = await response.json();
+
+        languages.forEach((language) => {
+          if (language['status'] == 1) {
+            languageSelectionMarkup += addLanguageSelection(language);
+          }
+        });
+        document.querySelector('#lingopal-lang-menu').innerHTML = '';
+        document
+          .querySelector('#lingopal-lang-menu')
+          .insertAdjacentHTML('beforeend', languageSelectionMarkup);
+      }
+
+      function changeVideoLanguage(languageCode, languageStatus) {
+        const asset_url = document
+          .querySelector('#lingopal-audio')
+          .getAttribute('data-asset');
+        if (languageStatus != 1) {
+          return;
+        }
+        audio.pause();
+        time = audio.currentTime;
+        document
+          .getElementById('lingopal-audio')
+          .setAttribute(
+            'src',
+            `${asset_url}/${languageCode}/${audio_id}/audio.wav`
+          );
+        audio.currentTime = time;
+        audio.play();
+      }
+    </script>
+  </body>
+</html>
